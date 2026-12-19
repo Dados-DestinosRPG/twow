@@ -3,14 +3,13 @@
   "name": "Random TWOW",
   "short_name": "Random TWOW",
   "dir": "ltr",
-  "description": "Aplicativo para sortear monstros e terrenos do jogo TWOW",
-  "start_url": ".",
-  "scope": "/",
-  "lang": "en-us",
+  "description": "Auxiliar de sorteios para The Witcher: The Old World.",
+  "start_url": "./",
+  "scope": "./",
+  "lang": "pt-BR",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
-  "orientation": "portrait",
+  "background_color": "#101210",
+  "theme_color": "#171a17",
   "categories": [
     "games",
     "game",
@@ -34,13 +33,6 @@
       "type": "image/png"
     }
   ],
-  "screenshots": [
-    {
-      "src": "screenshot.png",
-      "sizes": "410x801",
-      "type": "image/png"
-    }
-  ],
   "launch_handler": {
     "client_mode": [
       "navigate-existing",
@@ -48,18 +40,5 @@
     ]
   },
   "related_applications": [],
-  "prefer_related_applications": false,
-  "scope_extensions": [
-    {
-      "origin": "*.dadosedestinosrpg.com.br"
-    },
-    {
-      "origin": "*.dados-destinosrpg.github.io"
-    }
-  ],
-  "display_override": [
-    "window-controls-overlay",
-    "standalone",
-    "browser"
-  ]
+  "prefer_related_applications": false
 }

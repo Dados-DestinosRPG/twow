@@ -1,0 +1,44 @@
+{
+  "id": "random_twow",
+  "name": "Random TWOW",
+  "short_name": "Random TWOW",
+  "dir": "ltr",
+  "description": "Random draw companion for The Witcher: The Old World.",
+  "start_url": "./",
+  "scope": "./",
+  "lang": "en-US",
+  "display": "standalone",
+  "background_color": "#101210",
+  "theme_color": "#171a17",
+  "categories": [
+    "games",
+    "game",
+    "boardgame",
+    "support"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
+  "related_applications": [],
+  "prefer_related_applications": false
+}

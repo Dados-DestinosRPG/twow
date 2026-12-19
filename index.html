@@ -1,63 +1,187 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-
+<!doctype html>
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="manifest" href="manifest.json" />
-    <link rel="stylesheet" href="style.css" />
-    <meta name="theme-color" content="#000000" />
-    <title>Random TWOW</title>
-    <meta name="description" content="Gerador Aleatório The Witcher Old World">
-    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171a17">
+  <meta name="description" content="Auxiliar de sorteios para as partidas de The Witcher: The Old World." data-i18n-content="Auxiliar de sorteios para as partidas de The Witcher: The Old World.">
+  <meta name="color-scheme" content="dark">
+  <title>Random TWOW · Dados &amp; Destinos</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./favicon.ico">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
 </head>
-
 <body>
-    <a href="https://www.dadosedestinosrpg.com.br" target="_blank">
-        <div class="versao">v1.9.1</div>
-    </a>
+  <a class="skip-link" href="#sorteios" data-i18n="Ir para os sorteios">Ir para os sorteios</a>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="./witchers/0.webp" alt="" width="42" height="42">
+      <div><span class="brand-name">Random <strong>TWOW</strong></span><span class="brand-sub">Dados &amp; Destinos</span></div>
+    </div>
+    <div class="topbar-actions">
+      <span class="connection" id="connection"><span class="connection-dot" aria-hidden="true"></span><span id="connection-label">Online</span></span>
+      <button class="small-button" id="install" type="button" hidden data-i18n="Instalar app">Instalar app</button>
+      <button class="settings-trigger small-button" id="open-settings" type="button" aria-haspopup="dialog" aria-label="Configurações" data-i18n-aria="Configurações"><span class="gear" aria-hidden="true">⚙</span><span data-i18n="Ajustes">Ajustes</span></button>
+    </div>
+  </header>
 
-    <div class="botoes-container">
-        <img src="./witchers/0.webp" onclick="randomChar('witcher',true,true)" class="botao-imagem" alt="random witcher"
-            width="200" height="200" />
-        <img src="./mages/0.webp" onclick="randomChar('mage',true,true)" class="botao-imagem" alt="random witcher"
-            width="200" height="200" />
-        <img src="./monster/1/level1Backside.webp" onclick="randomMonster(1)" class="botao-imagem"
-            alt="random monster level 1" width="200" height="200" />
-        <img src="./token/forest.webp" onclick="randomTerrain('forest')" class="botao-imagem" alt="random forest"
-            width="200" height="200" />
-        <img src="./monster/2/level2Backside.webp" onclick="randomMonster(2)" class="botao-imagem"
-            alt="random monster level 2" width="200" height="200" />
-        <img src="./token/mountain.webp" onclick="randomTerrain('mountain')" class="botao-imagem" alt="random mountain"
-            width="200" height="200" />
-        <img src="./monster/3/level3Backside.webp" onclick="randomMonster(3)" class="botao-imagem"
-            alt="random monster level 3" width="200" height="200" />
-        <img src="./token/water.webp" onclick="randomTerrain('water')" class="botao-imagem" alt="random water"
-            width="200" height="200" />
-        <img src="./monster/monster.webp" onclick="randomAttack(attack)" class="botao-imagem" alt="random attack"
-            width="200" height="200" />
-        <img src="./token/carpeado.webp" onclick="randomCarpeado(allTerrains)" class="botao-imagem"
-            alt="random two locations" width="200" height="200" />
-        <img src="./token/boat.webp" onclick="randomHarbor(harbor)" class="botao-imagem"
-            alt="random two locations" width="200" height="200" />
-            <img src="./token/wildhunt.webp" onclick="randomWild()" class="botao-imagem"
-            alt="random two locations" width="200" height="200" />
+  <main class="shell" id="sorteios">
+    <div class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">The Witcher · The Old World</p>
+        <h1 data-i18n="Central de sorteios">Central de sorteios</h1>
+        <p data-i18n="Sorteie personagens, monstros, locais e eventos.">Sorteie personagens, monstros, locais e eventos.</p>
+      </div>
     </div>
 
-    <div class="resultado-container">
-        <img id="image1" alt width="0" height="0" class="botao-imagem" />
-        <img id="image2" alt width="0" height="0" class="botao-imagem" />
-        <img id="image3" alt width="0" height="0" class="botao-imagem" />
-    </div>
+    <section class="table-roster" aria-label="Jogadores da partida" data-i18n-aria="Jogadores da partida">
+      <div class="roster-heading">
+        <div><h2 data-i18n="Mesa da partida">Mesa da partida</h2><p id="roster-summary">1 jogador na mesa</p></div>
+        <button class="small-button roster-edit" id="open-players" type="button" aria-haspopup="dialog">Configurar jogadores</button>
+      </div>
+      <ul class="roster-list" id="roster-list" hidden></ul>
+    </section>
 
-    <script src="app.js" defer></script>
-    <script defer>
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./service-worker.js')
-                .then(() => console.log('✅ Service Worker registrado com sucesso'))
-                .catch((err) => console.error('❌ Erro ao registrar o Service Worker:', err))
-        }
-    </script>
+    <div class="workspace">
+      <div class="catalog">
+        <nav class="category-nav" aria-label="Categorias de sorteio" data-i18n-aria="Categorias de sorteio">
+          <a href="#personagens" data-i18n="Personagens">Personagens</a>
+          <a href="#monstros" data-i18n="Monstros">Monstros</a>
+          <a href="#exploracao" data-i18n="Exploração">Exploração</a>
+          <a href="#eventos" data-i18n="Eventos">Eventos</a>
+        </nav>
+        <div id="catalog"></div>
+        <div class="catalog-empty" id="catalog-empty" hidden>
+          <h2 data-i18n="Nenhuma funcionalidade ativa">Nenhuma funcionalidade ativa</h2>
+          <p data-i18n="Ative os sorteios que deseja usar nesta partida.">Ative os sorteios que deseja usar nesta partida.</p>
+          <button class="primary-button" id="open-features" type="button" aria-haspopup="dialog" data-i18n="Configurar funcionalidades">Configurar funcionalidades</button>
+        </div>
+        <noscript data-i18n="Ative o JavaScript para utilizar os sorteios.">Ative o JavaScript para utilizar os sorteios.</noscript>
+        <footer class="footer">
+          <a href="https://www.dadosedestinosrpg.com.br" target="_blank" rel="noopener noreferrer">Dados &amp; Destinos RPG</a>
+          <span>Random TWOW · v2.7.0</span>
+        </footer>
+      </div>
+
+      <aside class="result-panel" id="result-panel" aria-labelledby="result-title">
+        <div class="result-heading">
+          <div class="result-heading-text">
+            <p class="eyebrow" data-i18n="Na mesa">Na mesa</p>
+            <h2 id="result-title">Resultado</h2>
+            <p id="result-summary" class="result-summary">Escolha um sorteio.</p>
+          </div>
+          <div class="result-heading-actions">
+          <button class="small-button history-trigger" id="open-history" type="button" aria-haspopup="dialog" data-i18n="Histórico">Histórico</button>
+          <button class="drawer-toggle small-button" id="drawer-toggle" type="button" aria-controls="result-body" aria-expanded="false" aria-label="Expandir resultado">Expandir</button>
+          </div>
+        </div>
+        <div id="result-body" class="result-body">
+          <div id="draft-controls" class="draft-controls" hidden>
+            <p id="draft-turn" class="draft-turn"></p>
+            <div class="draft-categories" aria-label="Tipo de personagem" data-i18n-aria="Tipo de personagem">
+              <button class="small-button" id="draft-witchers" type="button" aria-pressed="false" data-i18n="Bruxos">Bruxos</button>
+              <button class="small-button" id="draft-mages" type="button" aria-pressed="false" data-i18n="Magos">Magos</button>
+            </div>
+          </div>
+          <div class="result-empty" id="result-empty">
+            <img src="./monster/monster.webp" width="86" height="86" alt="">
+            <p id="result-empty-title">Nenhum resultado ainda</p>
+            <span id="result-empty-detail">Selecione uma opção para lançar a sorte.</span>
+          </div>
+          <div id="results" class="results" hidden></div>
+          <p id="result-hint" class="result-hint" hidden>Toque em uma ficha para sortear apenas ela novamente.</p>
+          <div class="result-actions" id="result-actions" hidden>
+            <button class="primary-button" type="button" id="reroll"><span aria-hidden="true">↻</span> <span data-i18n="Sortear novamente">Sortear novamente</span></button>
+            <button class="small-button" type="button" id="clear">Limpar</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>
+  </main>
+  <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <div class="settings-head">
+      <div><h2 id="settings-title" data-i18n="Configurações">Configurações</h2><p data-i18n="Personalize sua mesa.">Personalize sua mesa.</p></div>
+      <button class="small-button close-settings" id="close-settings" type="button" aria-label="Fechar configurações" data-i18n-aria="Fechar configurações">✕</button>
+    </div>
+    <label class="language-control" for="language-select">
+      <span data-i18n="Idioma">Idioma</span>
+      <select id="language-select"><option value="pt-BR" lang="pt-BR">Português (Brasil)</option><option value="en-US" lang="en-US">English (US)</option></select>
+    </label>
+    <nav class="settings-nav" aria-label="Seções das configurações" data-i18n-aria="Seções das configurações">
+      <button type="button" class="settings-tab" data-settings-tab="players" aria-controls="settings-players" aria-pressed="true"><span class="settings-tab-label" data-i18n="Jogadores">Jogadores</span> <span id="tab-player-count">1</span></button>
+      <button type="button" class="settings-tab" data-settings-tab="features" aria-controls="settings-features" aria-pressed="false"><span class="settings-tab-label" data-i18n="Funcionalidades">Funcionalidades</span> <span id="tab-feature-count">4/4</span></button>
+      <button type="button" class="settings-tab" data-settings-tab="history" aria-controls="settings-history" aria-pressed="false"><span class="settings-tab-label" data-i18n="Histórico">Histórico</span> <span id="tab-history-count">0</span></button>
+      <button type="button" class="settings-tab" data-settings-tab="data" aria-controls="settings-data" aria-pressed="false" data-i18n="Dados">Dados</button>
+    </nav>
+    <div class="settings-content" id="settings-content">
+      <section id="settings-players" aria-labelledby="players-title">
+        <div class="settings-section-heading">
+          <div><h3 id="players-title" data-i18n="Jogadores da partida">Jogadores da partida</h3><p data-i18n="De 1 a 5 participantes.">De 1 a 5 participantes.</p></div>
+          <button class="small-button add-player" id="add-player" type="button" data-i18n="+ Adicionar">+ Adicionar</button>
+        </div>
+        <div id="player-empty" class="settings-empty"><p data-i18n="Sua mesa está vazia.">Sua mesa está vazia.</p><span data-i18n="Adicione o primeiro jogador para montar o grupo.">Adicione o primeiro jogador para montar o grupo.</span></div>
+        <div class="player-list" id="player-list"></div>
+        <p class="settings-note" id="players-note"></p>
+        <div class="draft-reset">
+          <button class="small-button" id="reset-draft" type="button" data-i18n="Reiniciar seleção de personagens">Reiniciar seleção de personagens</button>
+          <div id="reset-draft-confirmation" hidden>
+            <p class="settings-note" data-i18n="Limpar todas as fichas escolhidas e sortear novas opções? Os nomes dos jogadores serão mantidos.">Limpar todas as fichas escolhidas e sortear novas opções? Os nomes dos jogadores serão mantidos.</p>
+            <div class="draft-reset-actions">
+              <button class="small-button" id="cancel-draft-reset" type="button" data-i18n="Cancelar">Cancelar</button>
+              <button class="primary-button" id="confirm-draft-reset" type="button" data-i18n="Reiniciar">Reiniciar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="settings-features" aria-labelledby="features-title" hidden>
+        <div class="settings-section-heading feature-heading">
+          <div><h3 id="features-title" data-i18n="Sorteios configuráveis">Sorteios configuráveis</h3><p data-i18n="Personalize personagens, eventos e expansões. Combate e exploração ficam sempre ativos.">Personalize personagens, eventos e expansões. Combate e exploração ficam sempre ativos.</p></div>
+        </div>
+        <div class="feature-actions">
+          <span id="feature-counter" class="feature-counter"></span>
+          <button type="button" class="small-button" id="enable-all" data-i18n="Ativar todos">Ativar todos</button>
+          <button type="button" class="small-button" id="disable-all" data-i18n="Desativar eventos">Desativar eventos</button>
+        </div>
+        <div class="feature-groups" id="feature-groups"></div>
+      </section>
+      <section id="settings-history" aria-labelledby="history-title" hidden>
+        <div class="settings-section-heading history-heading">
+          <div><h3 id="history-title" data-i18n="Histórico de sorteios">Histórico de sorteios</h3><p id="history-summary"></p></div>
+        </div>
+        <label class="player-field history-filter"><span class="player-field-label" data-i18n="Filtrar por sorteio">Filtrar por sorteio</span>
+          <select id="history-filter"><option value="" data-i18n="Todos os sorteios">Todos os sorteios</option></select>
+        </label>
+        <div class="settings-empty" id="history-empty" hidden><p id="history-empty-message">Nenhum sorteio registrado.</p></div>
+        <ol class="history-list" id="history-list"></ol>
+        <button class="small-button history-more" id="history-more" type="button" hidden data-i18n="Ver mais registros">Ver mais registros</button>
+        <p class="settings-note" id="history-limit"></p>
+      </section>
+      <section id="settings-data" aria-labelledby="data-title" hidden>
+        <div class="settings-section-heading">
+          <div><h3 id="data-title" data-i18n="Dados da partida">Dados da partida</h3><p data-i18n="Gerencie as informações salvas neste dispositivo.">Gerencie as informações salvas neste dispositivo.</p></div>
+        </div>
+        <div class="reset-all-card">
+          <h4 data-i18n="Reinício geral">Reinício geral</h4>
+          <p data-i18n="Apaga jogadores, personagens, histórico e ofertas pendentes. Restaura todas as configurações, expansões e o idioma ao padrão de instalação.">Apaga jogadores, personagens, histórico e ofertas pendentes. Restaura todas as configurações, expansões e o idioma ao padrão de instalação.</p>
+          <p data-i18n="O aplicativo não será desinstalado e seu cache offline será mantido.">O aplicativo não será desinstalado e seu cache offline será mantido.</p>
+          <button class="small-button danger-button" id="reset-all" type="button" data-i18n="Reiniciar tudo">Reiniciar tudo</button>
+          <div id="reset-all-confirmation" class="reset-confirmation" hidden>
+            <p><strong data-i18n="Confirma o reinício geral?">Confirma o reinício geral?</strong> <span data-i18n="Esta ação é irreversível.">Esta ação é irreversível.</span></p>
+            <div class="draft-reset-actions">
+              <button class="small-button" id="cancel-all-reset" type="button" data-i18n="Cancelar">Cancelar</button>
+              <button class="danger-button small-button" id="confirm-all-reset" type="button" data-i18n="Apagar e reiniciar">Apagar e reiniciar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="settings-footer">
+      <p class="storage-status" id="storage-status" role="status">Alterações salvas no dispositivo.</p>
+      <button type="button" class="primary-button done-settings" id="done-settings" data-i18n="Concluir">Concluir</button>
+    </div>
+  </dialog>
+  <script type="module" src="./app.js"></script>
 </body>
-
 </html>

@@ -1,217 +1,265 @@
-const forest = [6, 7, 8, 10, 16, 17, 21]
-const mountain = [2, 3, 9, 11, 13, 18, 19]
-const water = [1, 4, 5, 12, 14, 15, 20]
-const allTerrains = forest.concat(mountain).concat(water)
-const monster = { 1: 10, 2: 12, 3: 7 }
-const witchers = 7
-const mages = 5
-const attack = 2
-const harbor = [1, 5, 6, 9, 12, 13]
-const wild = 12
+import { DEFAULT_LOCALE, translate, displayResult } from './i18n.mjs';
+import { GROUPS, ACTIONS, draw, rerollSlot, resultAllowed, wildPool, reconcileWildResults } from './logic.mjs';
+import { initializeSettings } from './settings-ui.mjs';
+import { isFeatureEnabled, drawOptions } from './settings.mjs';
+import { isDraftType } from './draft.mjs';
 
-function _getRandom(type, plus) {
-    let random = Math.floor(Math.random() * type.length)
-    if (plus) {
-        random = Math.floor((Math.random() * type) + 1)
+const $ = (id) => document.getElementById(id);
+const catalog = $('catalog');
+const panel = $('result-panel');
+const results = $('results');
+const announce = $('announcement');
+const mobile = matchMedia('(max-width: 860px)');
+let active = null;
+let items = [];
+let expanded = false;
+let settingsController;
+let locale = DEFAULT_LOCALE;
+const tr = (key, params) => translate(locale, key, params);
+const assetURL = src => src;
+
+function make(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function makeLocalized(tag, className, key) {
+  const node = make(tag, className, tr(key));
+  node.dataset.i18n = key;
+  return node;
+}
+for (const group of GROUPS) {
+  const section = make('section', 'category');
+  section.id = group.id;
+  const title = makeLocalized('h2', '', group.title);
+  title.id = group.id + '-title';
+  section.setAttribute('aria-labelledby', title.id);
+  const head = make('div', 'category-heading');
+  head.append(title, makeLocalized('p', '', group.subtitle));
+  const grid = make('div', 'action-grid');
+  for (const action of group.actions) {
+    const button = make('button', 'action-card');
+    button.type = 'button';
+    button.dataset.action = action.id;
+    button.setAttribute('aria-label', tr('Sortear {label} — {hint}',{label:tr(action.label),hint:tr(action.hint)}));
+    const img = make('img', 'action-icon');
+    img.src = assetURL(action.image);
+    img.width = 72; img.height = 72; img.alt = '';
+    const info = make('span', 'action-info');
+    info.append(makeLocalized('span', 'action-label', action.label), makeLocalized('span', 'action-hint', action.hint));
+    button.append(img, info);
+    button.addEventListener('click', () => run(action.id));
+    grid.append(button);
+  }
+  section.append(head, grid);
+  catalog.append(section);
+}
+
+function syncDrawer() {
+  panel.classList.toggle('is-expanded', expanded);
+  $('drawer-toggle').setAttribute('aria-expanded', String(mobile.matches ? expanded : true));
+  $('drawer-toggle').textContent = tr(expanded ? 'Recolher' : 'Expandir');
+  $('drawer-toggle').setAttribute('aria-label', tr(expanded ? 'Recolher resultado' : 'Expandir resultado'));
+  $('result-body').inert = mobile.matches && !expanded;
+  // Keep the last controls reachable above the fixed mobile drawer.
+  if (mobile.matches) document.documentElement.style.setProperty('--drawer-height', panel.offsetHeight + 'px');
+  else document.documentElement.style.removeProperty('--drawer-height');
+}
+
+function wildHint(options) {
+  return wildPool(options).length === 1
+    ? tr('Nenhum personagem escolhido. Somente a Taverna está disponível.')
+    : tr('Personagens da partida e Taverna. Toque em uma ficha para sortear novamente.');
+}
+
+function updateResult(changedIndex = null) {
+  const action = active ? ACTIONS[active] : null;
+  const any = Boolean(action);
+  const draft = any && isDraftType(active) ? settingsController.draftState(active) : null;
+  if (draft) items = draft.items;
+  $('result-title').textContent = tr(draft ? 'Escolha de personagens' : any ? action.label : 'Resultado');
+  $('result-summary').textContent = draft ? tr('{count} de {total} personagens escolhidos',{count:draft.assigned,total:draft.total}) : any ? tr(items.length === 1 ? '{count} ficha sorteada' : '{count} fichas sorteadas',{count:items.length}) : tr('Escolha um sorteio.');
+  $('draft-controls').hidden = !draft || draft.index === -1;
+  if (draft) {
+    $('draft-turn').textContent = draft.index !== -1 ? tr('Vez de {name}',{name:draft.name}) : '';
+    for (const category of draft.categories) {
+      const button = $('draft-' + category.id);
+      button.hidden = !category.enabled;
+      button.disabled = category.remaining === 0;
+      button.setAttribute('aria-pressed', String(category.id === active));
+      button.textContent = tr(ACTIONS[category.id].label);
     }
-    return random
-}
-
-function _inativeImage2() {
-    const image2 = document.getElementById('image2')
-    image2.setAttribute('src', '')
-    image2.setAttribute('width', '0')
-    image2.setAttribute('height', '0')
-    image2.hidden = true
-}
-
-function _inativeImage3() {
-    const image3 = document.getElementById('image3')
-    image3.setAttribute('src', '')
-    image3.setAttribute('width', '0')
-    image3.setAttribute('height', '0')
-    image3.hidden = true
-}
-
-function _activeImage3() {
-    document.getElementById('image3').hidden = false
-}
-
-function _activeImage2() {
-    document.getElementById('image2').hidden = false
-}
-
-function _setTerrain(image, position, type) {
-    const url = `./token/${image}.webp`
-    _setImage(url, position)
-    const terrain = document.getElementById(position)
-    if (type === 'all') {
-        terrain.setAttribute('onclick', 'randomCarpeado(allTerrains)')
-    } else if (type === 'harbor') {
-        terrain.setAttribute('onclick', 'randomHarbor(harbor)')
-    } else {
-        terrain.setAttribute('onclick', `randomTerrain('${type}')`)
-    }
-}
-
-function _setWild(image, position, type) {
-    const url = `./wildhunt/${image}.webp`
-    _setImage(url, position)
-    const terrain = document.getElementById(position)
-    terrain.setAttribute('onclick', 'randomWild(wild)')
-}
-
-function _setMonster(image, type, position) {
-    const url = `./monster/${type}/${image}.webp`
-    _setImage(url, position)
-    document.getElementById(position).setAttribute('onclick', `randomMonster(${type},'${position}')`)
-}
-
-function _setChar(image, position, type) {
-    let url = `./witchers/${image}.webp`
-    if (type === 'mage') {
-        url = `./mages/${image}.webp`
-    }
-
-    _setImage(url, position)
-    const image1 = position === 'image1' ? true : false
-    const image2 = position === 'image2' ? true : false
-    document.getElementById(position).setAttribute('onclick', `randomChar('${type}', ${image1}, ${image2})`)
-}
-
-function _setImage(url, position) {
-    const img = document.getElementById(position)
-    img.src = url
-    img.width = 200
-    img.height = 200
-    img.classList.remove("girar")
-    img.offsetWidth
-    img.classList.add("girar")
-}
-
-function _getDoubleRandom(type, plus) {
-    const randomIndex1 = _getRandom(type, plus)
-    let randomIndex2 = _getRandom(type, plus)
-
-    do {
-        randomIndex2 = _getRandom(type, plus)
-    } while (randomIndex1 === randomIndex2)
-
-    return [randomIndex1, randomIndex2]
-}
-
-function _getTripleRandom(type, plus) {
-    const randomIndex1 = _getRandom(type, plus)
-    let randomIndex2 = _getRandom(type, plus)
-    let randomIndex3 = _getRandom(type, plus)
-
-    do {
-        randomIndex2 = _getRandom(type, plus)
-        randomIndex3 = _getRandom(type, plus)
-    } while (randomIndex1 === randomIndex2 || randomIndex1 === randomIndex3 || randomIndex2 === randomIndex3)
-
-    return [randomIndex1, randomIndex2, randomIndex3]
-}
-
-function _setAttack(url) {
-    const image1 = document.getElementById('image1')
-    image1.setAttribute('onclick', 'randomAttack(attack)')
-    _setImage(url, 'image1')
-}
-
-function randomTerrain(type) {
-    const terrainMap = {
-        forest,
-        mountain,
-        water,
-        allTerrains
-    }
-
-    if (type === 'allTerrains' || type === 'monster') {
-        const terrain = allTerrains[_getRandom(allTerrains)]
-        _setTerrain(terrain, 'image1', type === 'monster' ? 'monster' : 'all')
-        if (type !== 'monster') _inativeImage2()
-    } else if (terrainMap[type]) {
-        const terrain = terrainMap[type][_getRandom(terrainMap[type])]
-        _setTerrain(terrain, 'image1', type)
-        _inativeImage2()
-        _inativeImage3()
-    }
-}
-
-function randomCarpeado(type) {
-    _inativeImage3()
-    _activeImage2()
-    const [randomIndex1, randomIndex2] = _getDoubleRandom(type)
-    _setTerrain(type[randomIndex1], 'image1', 'all')
-    _setTerrain(type[randomIndex2], 'image2', 'all')
-}
-
-function randomMonster(type, position) {
-    _inativeImage2()
-    _inativeImage3()
-    position = position || 'image1'
-    _activeImage2()
-    if (position != 'image2') {
-        randomTerrain('monster', 'image2')
-        position = 'image2'
-    }
-
-    _setMonster(_getRandom(monster[type], true), type, position)
-}
-
-function randomChar(type, image1, image2) {
-    _inativeImage3()
-    _activeImage2()
-    const charMap = {
-        witcher: witchers,
-        mage: mages
-    }
-
-    const [randomIndex1, randomIndex2] = _getDoubleRandom(charMap[type], true)
-
-    if (image1) _setChar(randomIndex1, 'image1', type)
-    if (image2) _setChar(randomIndex2, 'image2', type)
-}
-
-function randomAttack(attack) {
-    _inativeImage2()
-    _inativeImage3()
-    const url = `./monster/${_getRandom(attack, true)}.webp`
-    _setAttack(url)
-}
-
-function randomHarbor(harbor) {
-    _activeImage2()
-    _activeImage3()
-    const [randomIndex1, randomIndex2, randomIndex3] = _getTripleRandom(harbor)
-    _setTerrain(harbor[randomIndex1], 'image1', 'harbor')
-    _setTerrain(harbor[randomIndex2], 'image2', 'harbor')
-    _setTerrain(harbor[randomIndex3], 'image3', 'harbor')
-}
-
-function randomWild() {
-    _activeImage2()
-    _activeImage3()
-
-    let imgs = 1
-
-    do {
-        const position = `image${imgs}`
-        switch (_getRandom(3, true)) {
-            case 1:
-                _setChar(_getRandom(witchers, true), position, 'witcher')
-                break;
-            case 2:
-                _setChar(_getRandom(mages, true), position, 'mage')
-                break;
-            case 3:
-                const url = `./token/tavern.webp`
-                _setImage(url, position)
-                break;
+  }
+  $('result-empty').hidden = any && items.length > 0;
+  $('result-empty-title').textContent = tr(draft ? (draft.index === -1 ? 'Grupo completo!' : 'Nenhuma ficha disponível') : 'Nenhum resultado ainda');
+  $('result-empty-detail').textContent = tr(draft ? (draft.index === -1 ? 'Todos os jogadores escolheram seu personagem. Confira a mesa ou reinicie a seleção nas configurações.' : 'Escolha a outra categoria, se estiver disponível.') : 'Selecione uma opção para lançar a sorte.');
+  results.hidden = !any || items.length === 0;
+  $('result-actions').hidden = !any;
+  $('reroll').hidden = Boolean(draft);
+  $('clear').textContent = tr(draft ? 'Fechar seleção' : 'Limpar');
+  $('result-hint').hidden = !any || items.length === 0;
+  $('result-hint').textContent = draft ? tr(items.length === 1 ? 'Última ficha disponível nesta categoria. Toque para confirmar.' : 'Escolha uma das fichas. A outra fica para o próximo jogador.') : active === 'wild' ? wildHint(settingsController.drawOptions()) : tr('Toque em uma ficha para sortear apenas ela novamente.');
+  results.dataset.count = String(items.length);
+  const wasFocused = document.activeElement?.dataset?.slot;
+  results.replaceChildren();
+  for (const [index, item] of items.entries()) {
+    const shown = displayResult(item, locale, active);
+    const card = make('button', 'result-card');
+    card.type = 'button';
+    card.dataset.slot = String(index);
+    card.setAttribute('aria-label', tr(draft ? 'Escolher' : 'Sortear novamente') + ' ' + shown.name + (shown.detail ? ', ' + shown.detail : '') + ', ' + tr('posição {count}',{count:index+1}));
+    const image = make('img', 'result-token');
+    image.src = assetURL(item.src);
+    image.alt = shown.name + (shown.detail ? ' — ' + shown.detail : '');
+    image.width = 200; image.height = 200;
+    if (changedIndex === null || changedIndex === index) image.classList.add('reveal');
+    const label = make('span', 'result-name', shown.name);
+    const type = make('span', 'result-type', shown.type + (shown.detail ? ' · ' + shown.detail : ''));
+    card.append(image, label, type);
+    if (draft) {
+      card.classList.add('draft-card');
+      card.append(make('span', 'draft-choose', tr('Escolher')));
+      const category = active;
+      card.addEventListener('click', () => {
+        if (!settingsController.chooseCharacter(category, item.characterId)) return;
+        updateResult(index);
+        // Move o foco para o seletor de classe, evitando confirmação pelo teclado
+        // sobre a ficha que acabou de ser reposta.
+        const next = $('draft-' + category);
+        if (!next.closest('[hidden]') && !next.disabled) next.focus({ preventScroll: true });
+        else {
+          const other = $('draft-' + (category === 'witchers' ? 'mages' : 'witchers'));
+          if (!other.closest('[hidden]') && !other.disabled) other.focus({ preventScroll: true });
+          else $('clear').focus({ preventScroll: true });
         }
+      });
+    } else {
+      card.addEventListener('click', () => {
+        items = rerollSlot(active, items, index, Math.random, settingsController?.drawOptions());
+        settingsController?.recordDraw(active, 'slot', items, index);
+        updateResult(index);
+      });
+    }
+    results.append(card);
+  }
+  if (wasFocused !== undefined) results.querySelector('[data-slot="' + wasFocused + '"]')?.focus({ preventScroll: true });
+  for (const button of catalog.querySelectorAll('.action-card')) button.classList.toggle('is-active', button.dataset.action === active);
+  syncDrawer();
+  announce.textContent = draft ? (draft.index === -1 ? tr('Seleção concluída. Todos os jogadores possuem personagens.') : tr('{turn}. {label}: {count} opções.',{turn:tr('Vez de {name}',{name:draft.name}),label:tr(action.label),count:items.length})) : any ? tr(action.label) + ': ' + items.map(item => { const shown = displayResult(item, locale, active); return shown.name + (shown.detail ? ' ' + shown.detail : ''); }).join(', ') : tr('Resultado limpo.');
+}
 
-        document.getElementById(`image${imgs}`).setAttribute('onclick', 'randomWild()')
-        imgs++
-    } while (imgs <= 3);
+function run(actionId, kind = 'draw') {
+  if (settingsController && !settingsController.isEnabled(actionId)) return;
+  active = actionId;
+  items = isDraftType(active) ? [] : draw(active, Math.random, settingsController?.drawOptions());
+  if (!isDraftType(active)) settingsController?.recordDraw(active, kind, items);
+  expanded = true;
+  updateResult();
+}
+$('drawer-toggle').addEventListener('click', () => {
+  expanded = !expanded;
+  syncDrawer();
+});
+$('reroll').addEventListener('click', () => { if (active && !isDraftType(active)) run(active, 'reroll'); });
+for (const type of ['witchers', 'mages']) $('draft-' + type).addEventListener('click', () => run(type));
+$('clear').addEventListener('click', () => {
+  active = null; items = []; expanded = false; updateResult();
+  if (mobile.matches) $('drawer-toggle').focus({ preventScroll: true });
+  else catalog.querySelector('.category:not([hidden]) .action-card:not([hidden])')?.focus({ preventScroll: true });
+});
+mobile.addEventListener('change', syncDrawer);
+if ('ResizeObserver' in window) new ResizeObserver(syncDrawer).observe(panel);
+else window.addEventListener('resize', syncDrawer);
+syncDrawer();
+
+function refreshWildResults(options) {
+  const updated = reconcileWildResults(items, options);
+  if (!updated) {
+    active = null; items = []; expanded = false;
+    updateResult();
+    announce.textContent = tr('Caçada Selvagem: resultado limpo porque os personagens da mesa mudaram.');
+  } else if (JSON.stringify(updated) !== JSON.stringify(items)) {
+    items = updated;
+    updateResult();
+  } else {
+    // O conjunto de possibilidades pode ter mudado mesmo sem alterar as fichas.
+    $('result-hint').textContent = wildHint(options);
+  }
+}
+
+function updateFeatureVisibility(settings) {
+  let visibleCount = 0;
+  for (const group of GROUPS) {
+    let groupVisible = false;
+    for (const action of group.actions) {
+      const enabled = isFeatureEnabled(settings, action.id);
+      const button = catalog.querySelector('[data-action="' + action.id + '"]');
+      button.hidden = !enabled;
+      if (enabled) { groupVisible = true; visibleCount++; }
+    }
+    $(group.id).hidden = !groupVisible;
+    document.querySelector('.category-nav a[href="#' + group.id + '"]').hidden = !groupVisible;
+  }
+  document.querySelector('.category-nav').hidden = visibleCount === 0;
+  $('catalog-empty').hidden = visibleCount > 0;
+  if (active && isDraftType(active)) {
+    if (!isFeatureEnabled(settings, active)) {
+      active = isFeatureEnabled(settings, 'witchers') ? 'witchers' : 'mages';
+    }
+    updateResult();
+  } else if (active && !isFeatureEnabled(settings, active)) {
+    active = null; items = []; expanded = false; updateResult();
+  } else if (active === 'wild') {
+    refreshWildResults(drawOptions(settings));
+  } else if (active && items.some(item => !resultAllowed(item, settings.extras))) {
+    active = null; items = []; expanded = false; updateResult();
+  }
+}
+settingsController = initializeSettings({
+  onFeaturesChange: updateFeatureVisibility,
+  onPlayersChange: () => {
+    if (isDraftType(active)) updateResult();
+    else if (active === 'wild') refreshWildResults(settingsController.drawOptions());
+  },
+  onDraftReset: () => { if (isDraftType(active) || active === 'wild') { active = null; items = []; expanded = false; updateResult(); } },
+  onGeneralReset: () => { active = null; items = []; expanded = false; updateResult(); },
+  onLanguageChange: selected => {
+    locale = selected;
+    for (const action of Object.values(ACTIONS)) {
+      catalog.querySelector('[data-action="' + action.id + '"]').setAttribute('aria-label', tr('Sortear {label} — {hint}',{label:tr(action.label),hint:tr(action.hint)}));
+    }
+    if (typeof updateConnection === 'function') updateConnection();
+    else $('connection-label').textContent = tr('Prévia');
+    updateResult();
+  },
+  resolveAsset: assetURL
+});
+
+function updateConnection() {
+  $('connection-label').textContent = navigator.onLine ? 'Online' : 'Offline';
+  $('connection').classList.toggle('is-offline', !navigator.onLine);
+}
+window.addEventListener('online', updateConnection);
+window.addEventListener('offline', updateConnection);
+updateConnection();
+
+let installPrompt;
+const installButton = $('install');
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  installButton.hidden = false;
+});
+installButton.addEventListener('click', async () => {
+  if (!installPrompt) return;
+  try { await installPrompt.prompt(); await installPrompt.userChoice; }
+  finally { installPrompt = null; installButton.hidden = true; }
+});
+window.addEventListener('appinstalled', () => { installPrompt = null; installButton.hidden = true; });
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./service-worker.js').catch(error => {
+    console.warn('Não foi possível preparar o modo offline:', error);
+  });
 }
