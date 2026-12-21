@@ -33,14 +33,23 @@ const witcher = (id) => ({ id, src: './witchers/' + id + '.webp', name: WITCHER_
 export function witcherPool(options = {}) {
   return [...range(5), ...WITCHER_EXTRAS.filter(extra => options[extra.key] === true).map(extra => extra.id)];
 }
+// A ficha do Troll de Pedra pertence exclusivamente ao baralho de nível III.
+export const STONE_TROLL = Object.freeze({ id: 6, level: 3, key: 'stoneTroll', label: 'Troll de Pedra', src: './monster/3/6.webp' });
+export function monsterPool(level, options = {}) {
+  const pool = ACTIONS['monster' + level]?.pool;
+  if (!pool) throw new Error('Nível de monstro desconhecido: ' + level);
+  return level === STONE_TROLL.level && options.stoneTroll === false
+    ? pool.filter(id => id !== STONE_TROLL.id) : [...pool];
+}
 export function resultAllowed(item, options = {}) {
+  if (item.src === STONE_TROLL.src) return options.stoneTroll !== false;
   const extra = WITCHER_EXTRAS.find(entry => item.src === entry.src);
   if (extra) return options[extra.key] === true;
   if (SKELLIGE_TOKENS.some(id => item.src === './token/' + id + '.webp')) return options.skellige === true;
   return true;
 }
 const mage = (id) => ({ id, src: './mages/' + id + '.webp', name: 'Mago', type: 'Personagem', detail: 'Ficha ' + id });
-const beast = (level, id) => ({ id, src: './monster/' + level + '/' + id + '.webp', name: 'Monstro', type: 'Nível ' + level, detail: 'Ficha ' + id });
+const beast = (level, id) => ({ id, src: './monster/' + level + '/' + id + '.webp', name: level === STONE_TROLL.level && id === STONE_TROLL.id ? STONE_TROLL.label : 'Monstro', type: 'Nível ' + level, detail: 'Ficha ' + id });
 const attack = (id) => ({ id, src: './monster/' + id + '.webp', name: 'Ataque', type: 'Combate', detail: 'Ficha ' + id });
 const tavern = () => ({ id: 0, src: './token/tavern.webp', name: 'Taverna', type: 'Local' });
 
@@ -95,7 +104,7 @@ function wildDraw(rng, options) {
 function slotDraw(action, index, previous, rng, options) {
   if (action.wild) return wildDraw(rng, options);
   if (action.monsterLevel) {
-    return index === 0 ? token(pick(terrainPool('all', options), rng)) : beast(action.monsterLevel, pick(action.pool, rng));
+    return index === 0 ? token(pick(terrainPool('all', options), rng)) : beast(action.monsterLevel, pick(monsterPool(action.monsterLevel, options), rng));
   }
   const excluded = action.unique ? previous.filter((_, i) => i !== index).map(item => item.id) : [];
   let sourcePool = action.pool;

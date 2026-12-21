@@ -14,7 +14,7 @@ test('Novas instalações mantêm Portos desabilitado até ativar Skellige', () 
   assert.equal(enabledCount(settings), Object.keys(ACTIONS).length-1);
   assert.equal(isFeatureEnabled(settings,'harbor'),false);
   assert.deepEqual(settings.players, [{name:"",character:""}]);
-  assert.deepEqual(settings.extras, {ciri:false,manticore:false,skellige:false});
+  assert.deepEqual(settings.extras, {ciri:false,manticore:false,skellige:false,stoneTroll:true});
 });
 
 test('Jogadores, nomes, personagens e funções são restaurados após reabertura', () => {
@@ -107,14 +107,14 @@ test('Preferências antigas respeitam o limite de 1 a 5 e mantêm ao menos um gr
   assert.equal(legacy.players.length, MIN_PLAYERS);
   assert.equal(legacy.enabled.witchers,true);
   assert.equal(legacy.enabled.mages,false);
-  assert.deepEqual(legacy.extras, {ciri:false,manticore:false,skellige:false});
+  assert.deepEqual(legacy.extras, {ciri:false,manticore:false,skellige:false,stoneTroll:true});
   const players=Array.from({length:8},(_,i)=>({name:'Jogador '+(i+1),character:''}));
   const capped=normalizeSettings({version:1,players,enabled:{witchers:false,mages:true},extras:{ciri:true,manticore:true}});
   assert.equal(capped.players.length,5);
   assert.deepEqual(capped.players,players.slice(0,5));
   assert.equal(capped.enabled.witchers,false);
   assert.equal(capped.enabled.mages,true);
-  assert.deepEqual(capped.extras,{ciri:true,manticore:true,skellige:false});
+  assert.deepEqual(capped.extras,{ciri:true,manticore:true,skellige:false,stoneTroll:true});
   assert.equal(MAX_PLAYERS,5);
   assert.equal(MIN_PLAYERS,1);
 });

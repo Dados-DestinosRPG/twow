@@ -1,5 +1,5 @@
 // Precache completo: uma instalação incompleta nunca substitui a versão anterior.
-const CACHE = 'pwa-monstro-v2.7.0';
+const CACHE = 'pwa-monstro-v2.8.0';
 const ASSETS = [
   "./",
   "./index.html",

@@ -1,7 +1,7 @@
 import { translate, normalizeLocale, applyTranslations, displayPlayerName, displaySavedPlayer, displayCharacterLabel, displayResult } from './i18n.mjs';
 import { HISTORY_LIMIT, appendHistory, appendOfferHistory } from './history.mjs';
 import { DRAFT_TYPES, normalizeDraft, ensureDraftOffer, selectDraftCharacter, resetDraft, nextDraftPlayer, eligibleDraftCharacters, draftResult } from './draft.mjs';
-import { ACTIONS, WITCHER_EXTRAS } from './logic.mjs';
+import { ACTIONS, WITCHER_EXTRAS, STONE_TROLL } from './logic.mjs';
 import { STORAGE_KEY, MIN_PLAYERS, MAX_PLAYERS, MAX_NAME, CHARACTERS, CHARACTER_BY_ID, readSettings, writeSettings, defaultSettings, resetAllSettings, playerName, drawOptions, availableCharacter, CONFIGURABLE_GROUPS, CONFIGURABLE_ACTION_IDS, isFeatureEnabled, groupState, setGroup, canSetFeature, setFeature, setSkellige, disableOptionalFeatures } from './settings.mjs';
 
 export function initializeSettings({ onFeaturesChange, onPlayersChange, onDraftReset, onGeneralReset, onLanguageChange, resolveAsset = src => src } = {}) {
@@ -334,6 +334,7 @@ export function initializeSettings({ onFeaturesChange, onPlayersChange, onDraftR
       input.setAttribute('aria-label', tr('Incluir {label} nos sorteios',{label:tr(extra.label)}));
     }
     $('skellige-checkbox').checked = settings.extras.skellige;
+    $('stone-troll-checkbox').checked = settings.extras.stoneTroll;
     onFeaturesChange?.(settings);
   }
 
@@ -404,6 +405,29 @@ export function initializeSettings({ onFeaturesChange, onPlayersChange, onDraftR
     }
     $('feature-groups').append(section);
   }
+
+  // Monstros seguem obrigatórios. Apenas esta ficha pode ser excluída.
+  const monsterSection = create('section', 'feature-group');
+  const monsterHeader = create('div', 'feature-group-head');
+  const monsterTitle = createLocalized('h4', '', 'Monstros');
+  monsterTitle.id = 'feature-title-monster-options';
+  monsterSection.setAttribute('aria-labelledby', monsterTitle.id);
+  monsterHeader.append(monsterTitle);
+  const trollLabel = create('label', 'feature-toggle');
+  const trollImage = create('img', 'feature-icon');
+  trollImage.src = resolveAsset(STONE_TROLL.src);
+  trollImage.alt = ''; trollImage.width = 38; trollImage.height = 38;
+  const trollInfo = create('span', 'feature-info');
+  trollInfo.append(createLocalized('span', 'feature-label', STONE_TROLL.label),
+    createLocalized('span', 'feature-hint', 'Inclui esta ficha no sorteio de monstros de nível III.'));
+  const trollCheckbox = create('input', 'extra-checkbox');
+  trollCheckbox.id = 'stone-troll-checkbox';
+  trollCheckbox.type = 'checkbox';
+  trollCheckbox.dataset.i18nAria = 'Habilitar Troll de Pedra';
+  trollCheckbox.addEventListener('change', () => { settings.extras.stoneTroll = trollCheckbox.checked; changeFeatures(); });
+  trollLabel.append(trollImage, trollInfo, trollCheckbox);
+  monsterSection.append(monsterHeader, trollLabel);
+  $('feature-groups').append(monsterSection);
 
   // Skellige é uma expansão, não um sorteio independente. Os Portos aparecem
   // automaticamente na central quando a expansão está habilitada.

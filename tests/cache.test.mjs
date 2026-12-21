@@ -14,7 +14,7 @@ const fakeCache = {
   match: async req => req === './index.html' || req?.url?.endsWith('/app.js') ? 'cached-result' : undefined
 };
 const ctx = vm.createContext({
-  URL, caches:{open:async()=>fakeCache, keys:async()=>['pwa-monstro-v1.9.1','unrelated-app','pwa-monstro-v2.0.0-r2','pwa-monstro-v2.1.0','pwa-monstro-v2.2.0','pwa-monstro-v2.2.1','pwa-monstro-v2.3.0','pwa-monstro-v2.4.0','pwa-monstro-v2.5.0','pwa-monstro-v2.6.0','pwa-monstro-v2.7.0'],delete:async key=>deleted.push(key)},
+  URL, caches:{open:async()=>fakeCache, keys:async()=>['pwa-monstro-v1.9.1','unrelated-app','pwa-monstro-v2.0.0-r2','pwa-monstro-v2.1.0','pwa-monstro-v2.2.0','pwa-monstro-v2.2.1','pwa-monstro-v2.3.0','pwa-monstro-v2.4.0','pwa-monstro-v2.5.0','pwa-monstro-v2.6.0','pwa-monstro-v2.7.0','pwa-monstro-v2.8.0'],delete:async key=>deleted.push(key)},
   fetch: async()=> 'network-result',
   self:{registration:{scope:'https://example.test/twow/'},location:{origin:'https://example.test'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{}}}
 });
@@ -40,7 +40,7 @@ test('Service Worker prepara todos os recursos locais, inclusive ícones e códi
 });
 test('Migração remove apenas o cache legado do próprio PWA',async()=>{
   let job;handlers.activate({waitUntil:p=>job=p});await job;
-  assert.deepEqual(deleted,['pwa-monstro-v1.9.1','pwa-monstro-v2.0.0-r2','pwa-monstro-v2.1.0','pwa-monstro-v2.2.0','pwa-monstro-v2.2.1','pwa-monstro-v2.3.0','pwa-monstro-v2.4.0','pwa-monstro-v2.5.0','pwa-monstro-v2.6.0']);
+  assert.deepEqual(deleted,['pwa-monstro-v1.9.1','pwa-monstro-v2.0.0-r2','pwa-monstro-v2.1.0','pwa-monstro-v2.2.0','pwa-monstro-v2.2.1','pwa-monstro-v2.3.0','pwa-monstro-v2.4.0','pwa-monstro-v2.5.0','pwa-monstro-v2.6.0','pwa-monstro-v2.7.0']);
 });
 test('Navegação raiz e arquivos estáticos usam cache, outras rotas ficam intactas',async()=>{
   const result=async (url,mode='cors')=>{let job;handlers.fetch({request:{url,mode,method:'GET'},respondWith:p=>job=p});return await job};

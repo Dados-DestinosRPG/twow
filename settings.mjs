@@ -30,7 +30,7 @@ export const CHARACTERS = characterSet;
 export const CHARACTER_BY_ID = Object.fromEntries(characterSet.map(character => [character.id, character]));
 
 export function defaultSettings() {
-  return { version: 1, players: [{ name: '', character: '' }], enabled: Object.fromEntries(Object.keys(ACTIONS).map(id => [id, id !== 'harbor'])), extras: { ciri: false, manticore: false, skellige: false }, draft: emptyDraft(), history: [], locale: DEFAULT_LOCALE };
+  return { version: 1, players: [{ name: '', character: '' }], enabled: Object.fromEntries(Object.keys(ACTIONS).map(id => [id, id !== 'harbor'])), extras: { ciri: false, manticore: false, skellige: false, stoneTroll: true }, draft: emptyDraft(), history: [], locale: DEFAULT_LOCALE };
 }
 
 export function normalizeSettings(value) {
@@ -55,6 +55,8 @@ export function normalizeSettings(value) {
     if (typeof value.extras?.[extra.key] === 'boolean') fresh.extras[extra.key] = value.extras[extra.key];
   }
   setSkellige(fresh, value.extras?.skellige === true);
+  // Versões anteriores já incluíam o Troll: mantenha a ficha até optar por excluí-la.
+  if (typeof value.extras?.stoneTroll === 'boolean') fresh.extras.stoneTroll = value.extras.stoneTroll;
   fresh.draft = normalizeDraft(fresh, value.draft);
   fresh.history = normalizeHistory(value.history);
   fresh.locale = normalizeLocale(value.locale);
