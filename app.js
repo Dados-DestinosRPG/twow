@@ -1,5 +1,6 @@
-import { DEFAULT_LOCALE, translate, displayResult } from './i18n.mjs';
-import { GROUPS, ACTIONS, draw, rerollSlot, resultAllowed, wildPool, reconcileWildResults } from './logic.mjs';
+import { DEFAULT_LOCALE, translate, displayResult, displayActionLabel } from './i18n.mjs';
+import { GROUPS, ACTIONS, monsterTerrainFor, draw, rerollSlot, resultAllowed, wildPool, reconcileWildResults } from './logic.mjs';
+import { initializeMonsterChooser } from './monster-chooser.mjs';
 import { initializeSettings } from './settings-ui.mjs';
 import { isFeatureEnabled, drawOptions } from './settings.mjs';
 import { isDraftType } from './draft.mjs';
@@ -11,12 +12,27 @@ const results = $('results');
 const announce = $('announcement');
 const mobile = matchMedia('(max-width: 860px)');
 let active = null;
+let activeTerrain = 'all';
 let items = [];
 let expanded = false;
 let settingsController;
 let locale = DEFAULT_LOCALE;
 const tr = (key, params) => translate(locale, key, params);
 const assetURL = src => src;
+const monsterChooser = initializeMonsterChooser({
+  resolveAsset: assetURL,
+  getLocale: () => locale,
+  onChoose: (id, terrain) => {
+    run(id, 'draw', terrain);
+    $('result-title').focus({ preventScroll: true });
+  }
+});
+
+function actionAccessibilityLabel(action) {
+  return action.monsterLevel
+    ? tr('Escolher terreno para {label}', {label:tr(action.label)})
+    : tr('Sortear {label} — {hint}',{label:tr(action.label),hint:tr(action.hint)});
+}
 
 function make(tag, className, text) {
   const node = document.createElement(tag);
@@ -42,18 +58,32 @@ for (const group of GROUPS) {
     const button = make('button', 'action-card');
     button.type = 'button';
     button.dataset.action = action.id;
-    button.setAttribute('aria-label', tr('Sortear {label} — {hint}',{label:tr(action.label),hint:tr(action.hint)}));
+    button.setAttribute('aria-label', actionAccessibilityLabel(action));
+    if (action.monsterLevel) {
+      button.classList.add('monster-level-card');
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.setAttribute('aria-controls', 'monster-chooser');
+    }
     const img = make('img', 'action-icon');
     img.src = assetURL(action.image);
     img.width = 72; img.height = 72; img.alt = '';
     const info = make('span', 'action-info');
     info.append(makeLocalized('span', 'action-label', action.label), makeLocalized('span', 'action-hint', action.hint));
     button.append(img, info);
-    button.addEventListener('click', () => run(action.id));
+    if (action.monsterLevel) {
+      const chevron = make('span', 'monster-card-chevron', '›');
+      chevron.setAttribute('aria-hidden', 'true');
+      button.append(chevron);
+      button.addEventListener('click', () => monsterChooser.open(action.id, button));
+    } else button.addEventListener('click', () => run(action.id));
     grid.append(button);
   }
   section.append(head, grid);
   catalog.append(section);
+}
+
+function currentDrawOptions() {
+  return { ...settingsController?.drawOptions(), monsterTerrain: activeTerrain };
 }
 
 function syncDrawer() {
@@ -78,7 +108,7 @@ function updateResult(changedIndex = null) {
   const any = Boolean(action);
   const draft = any && isDraftType(active) ? settingsController.draftState(active) : null;
   if (draft) items = draft.items;
-  $('result-title').textContent = tr(draft ? 'Escolha de personagens' : any ? action.label : 'Resultado');
+  $('result-title').textContent = draft ? tr('Escolha de personagens') : displayActionLabel(active, locale, activeTerrain);
   $('result-summary').textContent = draft ? tr('{count} de {total} personagens escolhidos',{count:draft.assigned,total:draft.total}) : any ? tr(items.length === 1 ? '{count} ficha sorteada' : '{count} fichas sorteadas',{count:items.length}) : tr('Escolha um sorteio.');
   $('draft-controls').hidden = !draft || draft.index === -1;
   if (draft) {
@@ -136,8 +166,8 @@ function updateResult(changedIndex = null) {
       });
     } else {
       card.addEventListener('click', () => {
-        items = rerollSlot(active, items, index, Math.random, settingsController?.drawOptions());
-        settingsController?.recordDraw(active, 'slot', items, index);
+        items = rerollSlot(active, items, index, Math.random, currentDrawOptions());
+        settingsController?.recordDraw(active, 'slot', items, index, activeTerrain);
         updateResult(index);
       });
     }
@@ -146,14 +176,15 @@ function updateResult(changedIndex = null) {
   if (wasFocused !== undefined) results.querySelector('[data-slot="' + wasFocused + '"]')?.focus({ preventScroll: true });
   for (const button of catalog.querySelectorAll('.action-card')) button.classList.toggle('is-active', button.dataset.action === active);
   syncDrawer();
-  announce.textContent = draft ? (draft.index === -1 ? tr('Seleção concluída. Todos os jogadores possuem personagens.') : tr('{turn}. {label}: {count} opções.',{turn:tr('Vez de {name}',{name:draft.name}),label:tr(action.label),count:items.length})) : any ? tr(action.label) + ': ' + items.map(item => { const shown = displayResult(item, locale, active); return shown.name + (shown.detail ? ' ' + shown.detail : ''); }).join(', ') : tr('Resultado limpo.');
+  announce.textContent = draft ? (draft.index === -1 ? tr('Seleção concluída. Todos os jogadores possuem personagens.') : tr('{turn}. {label}: {count} opções.',{turn:tr('Vez de {name}',{name:draft.name}),label:tr(action.label),count:items.length})) : any ? displayActionLabel(active, locale, activeTerrain) + ': ' + items.map(item => { const shown = displayResult(item, locale, active); return shown.name + (shown.detail ? ' ' + shown.detail : ''); }).join(', ') : tr('Resultado limpo.');
 }
 
-function run(actionId, kind = 'draw') {
+function run(actionId, kind = 'draw', terrain = 'all') {
   if (settingsController && !settingsController.isEnabled(actionId)) return;
   active = actionId;
-  items = isDraftType(active) ? [] : draw(active, Math.random, settingsController?.drawOptions());
-  if (!isDraftType(active)) settingsController?.recordDraw(active, kind, items);
+  activeTerrain = monsterTerrainFor(actionId, terrain);
+  items = isDraftType(active) ? [] : draw(active, Math.random, currentDrawOptions());
+  if (!isDraftType(active)) settingsController?.recordDraw(active, kind, items, undefined, activeTerrain);
   expanded = true;
   updateResult();
 }
@@ -161,10 +192,10 @@ $('drawer-toggle').addEventListener('click', () => {
   expanded = !expanded;
   syncDrawer();
 });
-$('reroll').addEventListener('click', () => { if (active && !isDraftType(active)) run(active, 'reroll'); });
+$('reroll').addEventListener('click', () => { if (active && !isDraftType(active)) run(active, 'reroll', activeTerrain); });
 for (const type of ['witchers', 'mages']) $('draft-' + type).addEventListener('click', () => run(type));
 $('clear').addEventListener('click', () => {
-  active = null; items = []; expanded = false; updateResult();
+  active = null; activeTerrain = 'all'; items = []; expanded = false; updateResult();
   if (mobile.matches) $('drawer-toggle').focus({ preventScroll: true });
   else catalog.querySelector('.category:not([hidden]) .action-card:not([hidden])')?.focus({ preventScroll: true });
 });
@@ -176,7 +207,7 @@ syncDrawer();
 function refreshWildResults(options) {
   const updated = reconcileWildResults(items, options);
   if (!updated) {
-    active = null; items = []; expanded = false;
+    active = null; activeTerrain = 'all'; items = []; expanded = false;
     updateResult();
     announce.textContent = tr('Caçada Selvagem: resultado limpo porque os personagens da mesa mudaram.');
   } else if (JSON.stringify(updated) !== JSON.stringify(items)) {
@@ -209,11 +240,11 @@ function updateFeatureVisibility(settings) {
     }
     updateResult();
   } else if (active && !isFeatureEnabled(settings, active)) {
-    active = null; items = []; expanded = false; updateResult();
+    active = null; activeTerrain = 'all'; items = []; expanded = false; updateResult();
   } else if (active === 'wild') {
     refreshWildResults(drawOptions(settings));
   } else if (active && items.some(item => !resultAllowed(item, settings.extras))) {
-    active = null; items = []; expanded = false; updateResult();
+    active = null; activeTerrain = 'all'; items = []; expanded = false; updateResult();
   }
 }
 settingsController = initializeSettings({
@@ -222,13 +253,14 @@ settingsController = initializeSettings({
     if (isDraftType(active)) updateResult();
     else if (active === 'wild') refreshWildResults(settingsController.drawOptions());
   },
-  onDraftReset: () => { if (isDraftType(active) || active === 'wild') { active = null; items = []; expanded = false; updateResult(); } },
-  onGeneralReset: () => { active = null; items = []; expanded = false; updateResult(); },
+  onDraftReset: () => { if (isDraftType(active) || active === 'wild') { active = null; activeTerrain = 'all'; items = []; expanded = false; updateResult(); } },
+  onGeneralReset: () => { monsterChooser.close(); active = null; activeTerrain = 'all'; items = []; expanded = false; updateResult(); },
   onLanguageChange: selected => {
     locale = selected;
     for (const action of Object.values(ACTIONS)) {
-      catalog.querySelector('[data-action="' + action.id + '"]').setAttribute('aria-label', tr('Sortear {label} — {hint}',{label:tr(action.label),hint:tr(action.hint)}));
+      catalog.querySelector('[data-action="' + action.id + '"]').setAttribute('aria-label', actionAccessibilityLabel(action));
     }
+    monsterChooser.refreshLanguage();
     if (typeof updateConnection === 'function') updateConnection();
     else $('connection-label').textContent = tr('Prévia');
     updateResult();

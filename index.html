@@ -60,7 +60,7 @@
         <noscript data-i18n="Ative o JavaScript para utilizar os sorteios.">Ative o JavaScript para utilizar os sorteios.</noscript>
         <footer class="footer">
           <a href="https://www.dadosedestinosrpg.com.br" target="_blank" rel="noopener noreferrer">Dados &amp; Destinos RPG</a>
-          <span>Random TWOW · v2.8.0</span>
+          <span>Random TWOW · v2.9.1</span>
         </footer>
       </div>
 
@@ -68,7 +68,7 @@
         <div class="result-heading">
           <div class="result-heading-text">
             <p class="eyebrow" data-i18n="Na mesa">Na mesa</p>
-            <h2 id="result-title">Resultado</h2>
+            <h2 id="result-title" tabindex="-1">Resultado</h2>
             <p id="result-summary" class="result-summary">Escolha um sorteio.</p>
           </div>
           <div class="result-heading-actions">
@@ -100,6 +100,19 @@
     </div>
     <div class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>
   </main>
+  <dialog class="monster-chooser" id="monster-chooser" aria-labelledby="monster-chooser-title" aria-describedby="monster-chooser-description">
+    <div class="monster-chooser-head">
+      <img class="monster-chooser-level-icon" id="monster-chooser-level-icon" width="64" height="64" alt="">
+      <div class="monster-chooser-heading">
+        <h2 id="monster-chooser-title"></h2>
+        <p id="monster-chooser-description" data-i18n="Escolha o terreno do sorteio.">Escolha o terreno do sorteio.</p>
+      </div>
+    </div>
+    <div class="monster-terrain-grid" id="monster-terrain-grid"></div>
+    <div class="monster-chooser-footer">
+      <button class="small-button" type="button" id="monster-chooser-cancel" data-i18n="Cancelar">Cancelar</button>
+    </div>
+  </dialog>
   <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
     <div class="settings-head">
       <div><h2 id="settings-title" data-i18n="Configurações">Configurações</h2><p data-i18n="Personalize sua mesa.">Personalize sua mesa.</p></div>

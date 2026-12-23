@@ -59,7 +59,7 @@ export const GROUPS = [
     { id: 'mages', label: 'Magos', hint: 'Escolher personagem', image: './mages/0.webp', slots: 2, pool: range(5), make: mage, unique: true },
   ] },
   { id: 'monstros', title: 'Monstros', subtitle: 'Caçadas e combate', actions: [
-    ...[10, 12, 7].map((n, i) => ({ id: 'monster' + (i + 1), label: 'Nível ' + ['I','II','III'][i], hint: 'Monstro + local', image: './monster/' + (i + 1) + '/level' + (i + 1) + 'Backside.webp', slots: 2, monsterLevel: i + 1, pool: range(n) })),
+    ...[10, 12, 7].map((n, i) => ({ id: 'monster' + (i + 1), label: 'Nível ' + ['I','II','III'][i], hint: 'Escolher terreno', image: './monster/' + (i + 1) + '/level' + (i + 1) + 'Backside.webp', slots: 2, monsterLevel: i + 1, pool: range(n) })),
     { id: 'attack', label: 'Ataque', hint: '1 ficha', image: './monster/monster.webp', slots: 1, pool: range(2), make: attack },
   ] },
   { id: 'exploracao', title: 'Exploração', subtitle: 'Destinos por tipo de terreno', actions: [
@@ -74,6 +74,12 @@ export const GROUPS = [
   ] }
 ];
 export const ACTIONS = Object.fromEntries(GROUPS.flatMap(group => group.actions.map(action => [action.id, action])));
+export const MONSTER_TERRAINS = Object.freeze(['forest', 'water', 'mountain']);
+
+// O filtro vale exclusivamente para o local do sorteio de monstros.
+export function monsterTerrainFor(actionId, terrain) {
+  return ACTIONS[actionId]?.monsterLevel && MONSTER_TERRAINS.includes(terrain) ? terrain : 'all';
+}
 const pick = (pool, rng) => pool[Math.floor(rng() * pool.length)];
 // Cada personagem efetivamente atribuído tem o mesmo peso da Taverna.
 // As ofertas pendentes e as classes habilitadas não fazem parte deste sorteio.
@@ -104,7 +110,7 @@ function wildDraw(rng, options) {
 function slotDraw(action, index, previous, rng, options) {
   if (action.wild) return wildDraw(rng, options);
   if (action.monsterLevel) {
-    return index === 0 ? token(pick(terrainPool('all', options), rng)) : beast(action.monsterLevel, pick(monsterPool(action.monsterLevel, options), rng));
+    return index === 0 ? token(pick(terrainPool(monsterTerrainFor(action.id, options.monsterTerrain), options), rng)) : beast(action.monsterLevel, pick(monsterPool(action.monsterLevel, options), rng));
   }
   const excluded = action.unique ? previous.filter((_, i) => i !== index).map(item => item.id) : [];
   let sourcePool = action.pool;

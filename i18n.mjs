@@ -1,3 +1,4 @@
+import { ACTIONS, monsterTerrainFor } from './logic.mjs';
 // Tradução somente da apresentação: IDs, regras e dados armazenados são independentes do idioma.
 export const LOCALES = Object.freeze(['pt-BR', 'en-US']);
 export const DEFAULT_LOCALE = 'pt-BR';
@@ -131,7 +132,12 @@ export const EN = Object.freeze({
   'Nível I': 'Level I',
   'Nível II': 'Level II',
   'Nível III': 'Level III',
-  'Monstro + local': 'Monster + location',
+  'Escolher terreno': 'Choose terrain',
+  'Escolher terreno para {label}': 'Choose terrain for {label}',
+  'Monstros · {level}': 'Monsters · {level}',
+  'Escolha o terreno do sorteio.': 'Choose a terrain for the draw.',
+  'Todos os locais': 'All locations',
+  'Sorteio geral': 'Unrestricted draw',
   'Ataque': 'Attack',
   '1 ficha': '1 token',
   'Destinos por tipo de terreno': 'Destinations by terrain',
@@ -182,6 +188,12 @@ export const EN = Object.freeze({
 export function translate(locale, source, params = {}) {
   const phrase = normalizeLocale(locale) === 'en-US' ? (Object.hasOwn(EN, source) ? EN[source] : source) : source;
   return String(phrase ?? '').replace(/\{(\w+)\}/g, (match, key) => Object.hasOwn(params, key) ? String(params[key]) : match);
+}
+
+export function displayActionLabel(actionId, locale, monsterTerrain) {
+  const level = translate(locale, ACTIONS[actionId]?.label || 'Resultado');
+  const terrain = monsterTerrainFor(actionId, monsterTerrain);
+  return terrain === 'all' ? level : level + ' · ' + translate(locale, ACTIONS[terrain].label);
 }
 
 // Aplicada a elementos estáticos e à navegação; dados fornecidos pelo jogador nunca usam data-i18n.

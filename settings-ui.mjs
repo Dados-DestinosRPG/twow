@@ -1,4 +1,4 @@
-import { translate, normalizeLocale, applyTranslations, displayPlayerName, displaySavedPlayer, displayCharacterLabel, displayResult } from './i18n.mjs';
+import { translate, normalizeLocale, applyTranslations, displayPlayerName, displaySavedPlayer, displayCharacterLabel, displayResult, displayActionLabel } from './i18n.mjs';
 import { HISTORY_LIMIT, appendHistory, appendOfferHistory } from './history.mjs';
 import { DRAFT_TYPES, normalizeDraft, ensureDraftOffer, selectDraftCharacter, resetDraft, nextDraftPlayer, eligibleDraftCharacters, draftResult } from './draft.mjs';
 import { ACTIONS, WITCHER_EXTRAS, STONE_TROLL } from './logic.mjs';
@@ -68,7 +68,7 @@ export function initializeSettings({ onFeaturesChange, onPlayersChange, onDraftR
     for (const entry of filtered.slice(0, historyVisible)) {
       const row = create('li', 'history-entry');
       const head = create('div', 'history-entry-head');
-      const title = create('h4', '', tr(ACTIONS[entry.actionId].label));
+      const title = create('h4', '', displayActionLabel(entry.actionId, settings.locale, entry.monsterTerrain));
       const time = create('time', 'history-time', historyDate.format(new Date(entry.at)));
       time.dateTime = new Date(entry.at).toISOString();
       head.append(title, time);
@@ -492,8 +492,8 @@ export function initializeSettings({ onFeaturesChange, onPlayersChange, onDraftR
     isEnabled: id => isFeatureEnabled(settings, id),
     drawOptions: () => drawOptions(settings),
     open,
-    recordDraw(actionId, kind, items, slot) {
-      if (appendHistory(settings, {actionId,kind,items,slot})) { persist(); renderHistory(); }
+    recordDraw(actionId, kind, items, slot, monsterTerrain) {
+      if (appendHistory(settings, {actionId,kind,items,slot,monsterTerrain})) { persist(); renderHistory(); }
     },
     draftState(type) {
       const before = JSON.stringify(settings.draft);

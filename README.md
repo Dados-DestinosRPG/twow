@@ -1,11 +1,12 @@
-# Random TWOW · v2.8.0
+# Random TWOW · v2.9.1
 
-Auxiliar de partida para The Witcher: The Old World, refatorado a partir da versão 1.9.1 de Dados & Destinos RPG. A versão 2.8.0 adiciona o controle opcional da ficha Troll de Pedra ao sorteio de monstros de nível III, mantendo todos os recursos e idiomas anteriores.
+Auxiliar de partida para The Witcher: The Old World, refatorado a partir da versão 1.9.1 de Dados & Destinos RPG. A versão 2.9.1 integra o seletor de terreno diretamente aos três botões de nível dos monstros, mantendo os sorteios gerais, os recursos anteriores e os dois idiomas.
 
 ## Visão geral
 
 - Interface em português do Brasil (pt-BR) e inglês dos EUA (en-US), com tema escuro, detalhes de bronze e fichas originais do projeto.
-- Navegação por categorias, 12 ações de sorteio e painel de resultados adaptável.
+- Navegação por categorias, 12 atalhos de sorteio, sorteio direcionado de monstros e painel de resultados adaptável.
+- **Sorteio por terreno:** toque no botão Nível I, II ou III da seção Monstros. Um seletor modal abre (painel inferior em smartphones, janela central em telas maiores), com quatro botões ilustrados: Todos os locais, Floresta, Água e Montanha. Toque na opção para sortear imediatamente um monstro do nível escolhido e um local elegível; não há botão de confirmação adicional. Cancelar, pressionar Escape ou tocar fora fecha o seletor sem sortear nem modificar o resultado anterior. Todos os locais conserva o sorteio geral. O filtro escolhe apenas o conjunto de locais; Skellige e Troll de Pedra continuam respeitados. As repetições completas/individuais e o histórico conservam o filtro do resultado atual. O botão Ataque permanece direto e não exibe o seletor. Nenhuma preferência de terreno é salva: a escolha é feita a cada novo sorteio.
 - Fora da seleção de personagens, repita todo o sorteio ou toque em uma ficha para repetir somente seu resultado. Sorteios de múltiplos locais mantêm resultados distintos; a Caçada Selvagem continua permitindo repetições.
 - Menu Ajustes com duas seções: Jogadores e Funcionalidades. Adicione, edite ou remova jogadores, respeitando a quantidade de 1 a 5, com atribuição opcional de ficha de bruxo/mago e prevenção de fichas duplicadas.
 - Ajuste Bruxos, Magos, Carpeado e Caçada Selvagem; pelo menos Bruxos ou Magos deve permanecer ativo. Os sorteios de monstros de níveis I, II e III, Ataque, Floresta, Montanha e Água ficam permanentemente ativos; suas funções não podem ser desativadas. Desativar eventos desativa somente Carpeado e Caçada Selvagem, sem alterar a expansão Skellige. Opções configuráveis desativadas são ocultadas da central.
@@ -27,7 +28,7 @@ Auxiliar de partida para The Witcher: The Old World, refatorado a partir da vers
 1. Faça backup ou crie uma branch antes de substituir a versão publicada.
 2. Extraia este ZIP. Copie **o conteúdo da pasta twow-main** para a raiz do repositório `Dados-DestinosRPG/twow`; não crie uma pasta aninhada dentro do repositório.
 3. Commit e push segundo a configuração atual do GitHub Pages.
-4. Abra `https://dados-destinosrpg.github.io/twow/` após o deploy. Se a versão anterior continuar aparecendo, recarregue a página e, se necessário, feche/reabra o PWA. O service worker foi atualizado para v2.8.0, substituindo apenas caches antigos do Random TWOW.
+4. Abra `https://dados-destinosrpg.github.io/twow/` após o deploy. Se a versão anterior continuar aparecendo, recarregue a página e, se necessário, feche/reabra o PWA. O service worker foi atualizado para v2.9.1, substituindo apenas caches antigos do Random TWOW.
 5. Faça um sorteio, aguarde o cache inicial e teste novamente com a rede desconectada. A instalação como app depende do navegador; em navegadores Chromium compatíveis o botão Instalar app aparece quando o evento de instalação está disponível. No iOS use Compartilhar > Adicionar à Tela de Início.
 
 ## Testar localmente
@@ -55,6 +56,7 @@ node --test tests/*.test.mjs
 - `history.mjs`: normalização e registro dos sorteios, controle do tamanho do histórico.
 - `draft.mjs`: controle de ofertas independentes, turnos, reposição e reinício.
 - `app.js`: interação, estado e renderização da central de sorteios.
+- `monster-chooser.mjs`: seletor modal de terreno, acionado pelos botões de nível.
 - `settings.mjs`: esquema, validação, persistência e regras de configuração.
 - `settings-ui.mjs`: interação e renderização de jogadores e funcionalidades.
 - `manifest.json` e `service-worker.js`: instalação e offline.

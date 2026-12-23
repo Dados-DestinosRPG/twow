@@ -1,5 +1,5 @@
 // Registro imutável dos resultados exibidos, salvo junto com as preferências.
-import { ACTIONS } from './logic.mjs';
+import { ACTIONS, monsterTerrainFor } from './logic.mjs';
 
 export const HISTORY_LIMIT = 1000;
 const HISTORY_KINDS = new Set(['draw', 'reroll', 'slot', 'offer', 'choice']);
@@ -17,8 +17,10 @@ function normalizeHistoryEntry(entry) {
   const items = entry.items.slice(0, 3).map(historyItem);
   if (!items.length || items.some(item => !item)) return null;
   if (entry.kind === 'slot' && (!Number.isInteger(entry.slot) || entry.slot < 0 || entry.slot >= items.length)) return null;
+  const terrain = monsterTerrainFor(entry.actionId, entry.monsterTerrain);
   return {
     actionId: entry.actionId, kind: entry.kind, at: entry.at, items,
+    ...(terrain !== 'all' ? { monsterTerrain: terrain } : {}),
     ...(entry.kind === 'slot' ? { slot: entry.slot } : {}),
     ...(['offer', 'choice'].includes(entry.kind) && historyText(entry.player) ? { player: historyText(entry.player), ...(entry.playerNumber === null || (Number.isInteger(entry.playerNumber) && entry.playerNumber >= 1 && entry.playerNumber <= 5) ? {playerNumber:entry.playerNumber} : {}) } : {})
   };

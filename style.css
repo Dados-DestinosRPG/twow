@@ -389,3 +389,71 @@ body.dialog-open { overflow: hidden; }
   .language-control { padding-inline: 14px; }
   .settings-tab { white-space: normal; }
 }
+
+
+/* Cada nível abre a escolha de terreno. O modal conserva os atalhos compactos. */
+.monster-level-card { gap: 7px; }
+.monster-level-card .action-info { flex: 1; }
+.monster-card-chevron { flex: none; color: var(--gold); font: 400 23px/1 var(--serif); margin-left: auto; }
+body.monster-chooser-open { overflow: hidden; }
+.monster-chooser {
+  width: min(460px, calc(100% - 32px)); max-width: none;
+  max-height: calc(100dvh - 32px); padding: 0; overflow: auto; overscroll-behavior: contain;
+  color: var(--text); border: 1px solid #826d47; border-radius: 14px;
+  background: linear-gradient(145deg,#292c22 0%,#1b1f19 64%);
+  box-shadow: 0 24px 80px #000b;
+}
+.monster-chooser::backdrop { background: #070907cc; backdrop-filter: blur(3px); }
+.monster-chooser-head {
+  display: flex; align-items: center; gap: 14px; padding: 18px 20px;
+  border-bottom: 1px solid #5d5038;
+}
+.monster-chooser-level-icon { flex: none; width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 3px 5px #0008); }
+.monster-chooser-heading { min-width: 0; }
+.monster-chooser-heading h2 { margin: 0; font: 500 25px/1.15 var(--serif); color: var(--gold-strong); overflow-wrap: anywhere; }
+.monster-chooser-heading p { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
+.monster-terrain-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; padding: 16px 20px; }
+.monster-terrain-choice {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; min-height: 112px; gap: 5px; padding: 12px 8px;
+  border: 1px solid #48483b; border-radius: 9px; background: linear-gradient(140deg,#282d24,#1a1d17); 
+  font-weight: 700; line-height: 1.2; text-align: center;
+}
+.monster-terrain-choice:hover, .monster-terrain-choice:active { border-color: var(--gold); background: #333429; }
+.monster-terrain-choice[data-terrain="all"] { border-color: #806c45; background: linear-gradient(135deg,#383326,#23241c); }
+.monster-terrain-choice[data-terrain="all"]:hover { border-color: var(--gold-strong); background: #403827; }
+.monster-terrain-choice img { width: 51px; height: 51px; object-fit: contain; filter: drop-shadow(0 3px 4px #0008); }
+.monster-terrain-choice-label { font-size: 14px; overflow-wrap: anywhere; }
+.monster-terrain-choice-hint { font-size: 11px; font-weight: 500; color: var(--muted); }
+.monster-terrain-all-icons { display: flex; align-items: center; justify-content: center; height: 51px; padding-inline: 4px; }
+.monster-terrain-all-icons img { width: 37px; height: 37px; }
+.monster-terrain-all-icons img + img { margin-left: -7px; }
+.monster-chooser-footer { padding: 0 20px 18px; }
+.monster-chooser-footer button { width: 100%; }
+@media (max-width: 580px) {
+  .monster-chooser {
+    position: fixed; inset: auto 0 0; width: 100%; margin: 0;
+    max-height: min(90dvh, 540px); border-radius: 17px 17px 0 0;
+    padding-bottom: env(safe-area-inset-bottom); border-bottom: none;
+  }
+  .monster-chooser-head { padding: 14px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left)); }
+  .monster-chooser-level-icon { width: 54px; height: 54px; }
+  .monster-chooser-heading h2 { font-size: 24px; }
+  .monster-terrain-grid { padding: 13px max(16px,env(safe-area-inset-right)) 13px max(16px,env(safe-area-inset-left)); gap: 8px; }
+  .monster-terrain-choice { min-height: 106px; padding: 10px 6px; }
+  .monster-chooser-footer { padding: 0 max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left)); }
+  .monster-level-card { gap: 5px; }
+  .monster-card-chevron { font-size: 19px; }
+  .monster-level-card .action-icon { width: clamp(39px,12vw,54px); }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .monster-chooser { max-height: calc(100dvh - 16px); }
+  .monster-chooser-head { padding-block: 9px; }
+  .monster-chooser-level-icon { width: 44px; height: 44px; }
+  .monster-terrain-grid { padding-block: 8px; gap: 6px; }
+  .monster-terrain-choice { min-height: 76px; padding: 5px; gap: 2px; }
+  .monster-terrain-choice img { width: 35px; height: 35px; }
+  .monster-terrain-all-icons { height: 35px; }
+  .monster-terrain-all-icons img { width: 30px; height: 30px; }
+  .monster-chooser-footer { padding-bottom: 9px; }
+}
